@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>A Rose in 143 Languages</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #10091f;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+canvas {
+  display: block;
+  width: min(100vw, 56.25dvh);
+  height: min(100dvh, 177.7778vw);
+  aspect-ratio: 9 / 16;
+  background: #140b27;
+}
+
+#hint {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom, 8px);
+  text-align: center;
+  color: #cbb9e8;
+  font: 11px system-ui;
+}
+  </style>
+</head>
+<body>
+<canvas id="scene" width="900" height="1600" aria-label="A glowing rose made entirely from I love you in 143 languages"></canvas>
+<div id="hint">Best viewed full-screen · 28-second seamless loop</div>
+<script>
+"use strict";
+const languages = [
+['English','I love you'],
+['Spanish','Te amo'],
+['French','Je t’aime'],
+['German','Ich liebe dich'],
+['Italian','Ti amo'],
+['Portuguese','Eu te amo'],
+['Dutch','Ik hou van jou'],
+['Afrikaans','Ek is lief vir jou'],
+['Swedish','Jag älskar dig'],
+['Norwegian','Jeg elsker deg'],
+['Danish','Jeg elsker dig'],
+['Icelandic','Ég elska þig'],
+['Finnish','Rakastan sinua'],
+['Estonian','Ma armastan sind'],
+['Latvian','Es tevi mīlu'],
+['Lithuanian','Aš tave myliu'],
+['Polish','Kocham cię'],
+['Czech','Miluji tě'],
+['Slovak','Ľúbim ťa'],
+['Slovenian','Ljubim te'],
+['Croatian','Volim te'],
+['Bosnian','Volim te'],
+['Serbian','Волим те'],
+['Macedonian','Те сакам'],
+['Bulgarian','Обичам те'],
+['Russian','Я тебя люблю'],
+['Ukrainian','Я тебе кохаю'],
+['Belarusian','Я цябе кахаю'],
+['Greek','Σ’ αγαπώ'],
+['Albanian','Të dua'],
+['Romanian','Te iubesc'],
+['Hungarian','Szeretlek'],
+['Turkish','Seni seviyorum'],
+['Azerbaijani','Mən səni sevirəm'],
+['Armenian','Ես քեզ սիրում եմ'],
+['Georgian','მიყვარხარ'],
+['Arabic','أحبك'],
+['Hebrew','אני אוהב אותך'],
+['Persian','دوستت دارم'],
+['Kurdish (Kurmanji)','Ez ji te hez dikim'],
+['Pashto','زه تا سره مینه لرم'],
+['Urdu','میں تم سے محبت کرتا ہوں'],
+['Hindi','मैं तुमसे प्यार करता हूँ'],
+['Bengali','আমি তোমাকে ভালোবাসি'],
+['Punjabi','ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ'],
+['Gujarati','હું તને પ્રેમ કરું છું'],
+['Marathi','मी तुझ्यावर प्रेम करतो'],
+['Nepali','म तिमीलाई माया गर्छु'],
+['Sinhala','මම ඔයාට ආදරෙයි'],
+['Tamil','நான் உன்னை காதலிக்கிறேன்'],
+['Telugu','నేను నిన్ను ప్రేమిస్తున్నాను'],
+['Kannada','ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತున్నాను'],
+['Malayalam','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു'],
+['Odia','ମୁଁ ତୁମକୁ ଭଲ ପାଏ'],
+['Assamese','মই তোমাক ভাল পাওঁ'],
+['Sanskrit','त्वयि अनुरक्तोऽस्मि'],
+['Chinese (Mandarin)','我爱你'],
+['Cantonese','我愛你'],
+['Japanese','愛してる'],
+['Korean','사랑해'],
+['Mongolian','Би чамд хайртай'],
+['Tibetan','ང་ཁྱེད་རང་ལ་དགའ།'],
+['Thai','ฉันรักคุณ'],
+['Lao','ຂ້ອຍຮັກເຈົ້າ'],
+['Khmer','ខ្ញុំស្រឡាញ់អ្នក'],
+['Vietnamese','Tôi yêu bạn'],
+['Indonesian','Aku cinta kamu'],
+['Malay','Saya sayang awak'],
+['Javanese','Aku tresna karo kowe'],
+['Sundanese','Abdi bogoh ka anjeun'],
+['Tagalog','Mahal kita'],
+['Cebuano','Gihigugma tika'],
+['Ilocano','Ay-ayaten ka'],
+['Hiligaynon','Palangga ta ka'],
+['Waray','Hinigugma ko ikaw'],
+['Tetum','Ha’u hadomi ó'],
+['Burmese','မင်းကိုချစ်တယ်'],
+['Shan','ၵဝ်ႁၵ်ႉၸဝ်ႈ'],
+['Maori','Aroha ahau ki a koe'],
+['Hawaiian','Aloha au iā ʻoe'],
+['Samoan','Ou te alofa ia te oe'],
+['Tongan','ʻOku ou ʻofa ʻiate koe'],
+['Fijian','Au domoni iko'],
+['Tahitian','Ua here vau ia oe'],
+['Malagasy','Tiako ianao'],
+['Swahili','Nakupenda'],
+['Amharic','እወድሃለሁ'],
+['Tigrinya','የፍቅረካ እየ'],
+['Somali','Waan ku jeclahay'],
+['Oromo','Sin jaalladha'],
+['Hausa','Ina son ka'],
+['Yoruba','Mo nifẹ rẹ'],
+['Igbo','A hụrụ m gị n’anya'],
+['Zulu','Ngiyakuthanda'],
+['Xhosa','Ndiyakuthanda'],
+['Sesotho','Kea u rata'],
+['Setswana','Ke a go rata'],
+['Shona','Ndinokuda'],
+['Kinyarwanda','Ndagukunda'],
+['Kirundi','Ndagukunda'],
+['Luganda','Nkwagala'],
+['Chichewa','Ndimakukonda'],
+['Wolof','Dama la bëgg'],
+['Akan (Twi)','Me dɔ wo'],
+['Ewe','Melɔ̃ wò'],
+['Lingala','Nalingi yo'],
+['Kikongo','Mono ke zolaka nge'],
+['Sardinian',"Deo t'amo"],
+['Catalan','T’estimo'],
+['Galician','Quérote'],
+['Basque','Maite zaitut'],
+['Welsh','Rwy’n dy garu di'],
+['Irish','Tá grá agam duit'],
+['Scottish Gaelic','Tha gaol agam ort'],
+['Breton','Me az kar'],
+['Cornish','My a’th kar'],
+['Luxembourgish','Ech hunn dech gär'],
+['Yiddish','איך האָב דיך ליב'],
+['Esperanto','Mi amas vin'],
+['Latin','Te amo'],
+['Haitian Creole','Mwen renmen ou'],
+['Jamaican Patois','Mi luv yuh'],
+['Papiamento','Mi ta stima bo'],
+['Quechua','Kuyayki'],
+['Aymara','Munsma'],
+['Guarani','Rohayhu'],
+['Nahuatl','Nimitztlazohtla'],
+['Mayan (Yucatec)','In yaakumech'],
+['Greenlandic','Asavakkit'],
+['Inuktitut','ᓇᒡᓕᒋᕙᒋᑦ'],
+['Cherokee','ᎬᎨᏳᎢ'],
+['Hmong','Kuv hlub koj'],
+['Kashmiri','بہٕ چھُس تُہۍ پیار'],
+['Sindhi','مان توسان پيار ڪيان ٿو'],
+['Bhojpuri','हम तोहरा से प्यार करीले'],
+['Maithili','हम अहाँ सँ प्रेम करैत छी'],
+['Dogri','में तुगी प्यार करदा'],
+['Konkani','हांव तुजेर मोग करता'],
+['Meitei','ꯑꯩ ꯅꯪꯕꯨ ꯅꯨꯡꯁꯤ'],
+['Dzongkha','ང་ཁྱོད་ལུ་དགའ།'],
+['Uyghur','مەن سېنى سۆيىمەن'],
+['Kazakh','Мен сені сүйемін'],
+['Kyrgyz','Мен сени сүйөм']
+];
+
+const canvas=document.getElementById("scene"),ctx=canvas.getContext("2d");
+const W=900,H=1600,CX=450,CY=770;
+const TAU=Math.PI*2;
+const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const stars=Array.from({length:145},(_,i)=>({x:rand(i+1)*W,y:rand(i+301)*H,r:.5+rand(i+801)*1.7,p:rand(i+1201)*TAU}));
+function glowText(text,x,y,size,color,alpha=1,blur=8){
+ ctx.save();ctx.globalAlpha=alpha;ctx.font=`600 ${size}px "Noto Sans","Noto Sans CJK JP","Noto Sans Arabic","Noto Sans Devanagari",system-ui,sans-serif`;
+ ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowColor=color;ctx.shadowBlur=blur;ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();
+}
+function background(t){
+ const g=ctx.createRadialGradient(450,650,80,450,780,1050);g.addColorStop(0,"#332052");g.addColorStop(.55,"#1a1030");g.addColorStop(1,"#090714");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(const s of stars){let a=.22+.6*(.5+.5*Math.sin(t*2+s.p));glowText("✦",s.x,s.y,5+s.r*2,"#d9d0ff",a,5);}
+}
+function phraseAt(index){return languages[(index%languages.length)][1];}
+function textCurve(points, phrase, color, size, alpha=1, spacing=1){
+ // Draw a continuous string of translated words along a sampled bezier-like polyline.
+ let samples=[],length=0;
+ for(let i=0;i<points.length-1;i++){let a=points[i],b=points[i+1],d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(4,Math.ceil(d/5));for(let j=0;j<n;j++){let u=j/n;samples.push({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});}}
+ samples.push(points[points.length-1]);
+ let seg=0,acc=0,word=phrase+"   ";
+ ctx.save();ctx.globalAlpha=alpha;ctx.font=`600 ${size}px "Noto Sans","Noto Sans CJK JP","Noto Sans Arabic","Noto Sans Devanagari",system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=9;
+ let total=ctx.measureText(word).width*spacing, target=0;
+ for(let i=1;i<samples.length;i++)length+=Math.hypot(samples[i].x-samples[i-1].x,samples[i].y-samples[i-1].y);
+ while(target<length-total*.18){while(seg<samples.length-1&&acc+Math.hypot(samples[seg+1].x-samples[seg].x,samples[seg+1].y-samples[seg].y)<target){acc+=Math.hypot(samples[seg+1].x-samples[seg].x,samples[seg+1].y-samples[seg].y);seg++;}
+  let a=samples[Math.min(seg,samples.length-2)],b=samples[Math.min(seg+1,samples.length-1)],u=(target-acc)/Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u,ang=Math.atan2(b.y-a.y,b.x-a.x);
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillText(word,0,0);ctx.restore();target+=Math.max(24,total*.78);
+ }
+ ctx.restore();
+}
+function petalPath(angle,layer,scale=1){
+ const r=layer===0?38:layer===1?85:layer===2?137:183;
+ const spread=layer===0?.63:layer===1?.72:layer===2?.78:.83;
+ const cx=CX+Math.cos(angle)*r*.34,cy=CY-170+Math.sin(angle)*r*.34;
+ const len=(layer===0?95:layer===1?145:layer===2?190:220)*scale;
+ const wid=(layer===0?48:layer===1?72:layer===2?88:96)*scale;
+ const ux=Math.cos(angle),uy=Math.sin(angle),px=-uy,py=ux;
+ const start={x:cx-ux*len*.35,y:cy-uy*len*.35};
+ const mid={x:cx+ux*len*.18,y:cy+uy*len*.18};
+ const tip={x:cx+ux*len*.62,y:cy+uy*len*.62};
+ return [
+ {x:start.x,y:start.y},
+ {x:cx+px*wid*.7,y:cy+py*wid*.7},
+ {x:mid.x+px*wid*.92,y:mid.y+py*wid*.92},
+ {x:tip.x,y:tip.y},
+ {x:mid.x-px*wid*.92,y:mid.y-py*wid*.92},
+ {x:cx-px*wid*.7,y:cy-py*wid*.7},
+ {x:start.x,y:start.y}
+ ];
+}
+function drawRose(t,progress,zoom){
+ ctx.save();ctx.translate(CX,CY);ctx.scale(zoom,zoom);ctx.translate(-CX,-CY);
+ // soft aura behind the word-built flower
+ let aura=ctx.createRadialGradient(CX,CY-160,15,CX,CY-160,330);aura.addColorStop(0,"rgba(255,130,205,.19)");aura.addColorStop(1,"rgba(255,130,205,0)");ctx.fillStyle=aura;ctx.fillRect(80,250,740,850);
+ let p=Math.max(0,Math.min(1,progress));
+ // Outer petals to inner petals, opening one after another.
+ for(let layer=3;layer>=0;layer--){
+  let count=[7,8,8,7][layer];
+  for(let i=0;i<count;i++){
+   let k=layer*8+i, reveal=Math.max(0,Math.min(1,(p*30-k+1.2)/2.2));
+   if(reveal<=0)continue;
+   let angle=(i/count)*TAU+layer*.48- Math.PI/2;
+   let path=petalPath(angle,layer,.45+.55*reveal);
+   const c=["#ffc1df","#ff91c8","#e878b9","#bd72d2"][((i+layer)%4)];
+   for(let line=0;line<3;line++){
+    let off=(line-1)*5, q=path.map((v,j)=>({x:v.x+off*Math.cos(angle),y:v.y+off*Math.sin(angle)}));
+    textCurve(q,phraseAt((k*5+line*17)%143),c,11+layer*.6,.58+.2*reveal,1);
+   }
+  }
+ }
+ // Curved stem: text follows its bend; no drawn stem shape.
+ const stem=[{x:450,y:825},{x:430,y:930},{x:470,y:1035},{x:455,y:1165},{x:470,y:1280}];
+ for(let j=0;j<3;j++)textCurve(stem.map((v,i)=>({x:v.x+(j-1)*5,y:v.y})),phraseAt(110+j*9),"#9de7c6",13,.9);
+ // Two leaves, outlined and filled only by flowing words.
+ const leaves=[
+ [{x:451,y:1000},{x:360,y:930},{x:250,y:950},{x:310,y:1030},{x:451,y:1000}],
+ [{x:459,y:1090},{x:540,y:1010},{x:670,y:1035},{x:610,y:1120},{x:459,y:1090}]
+ ];
+ leaves.forEach((leaf,i)=>{for(let j=0;j<4;j++){let shift=(j-1.5)*8;let q=leaf.map((v,n)=>({x:v.x+shift*(i?1:-1),y:v.y+shift*.25}));textCurve(q,phraseAt(118+i*11+j*5),"#9be9c5",12,.9);}});
+ // Bud center is made of words too.
+ for(let j=0;j<8;j++){let a=j*TAU/8;let q=[{x:450+Math.cos(a)*8,y:600+Math.sin(a)*8},{x:450+Math.cos(a)*35,y:620+Math.sin(a)*28},{x:450+Math.cos(a)*55,y:650+Math.sin(a)*40}];textCurve(q,phraseAt(j*13),"#ffd0e9",12,.9);}
+ ctx.restore();
+}
+function intro(t){
+ ctx.save();ctx.textAlign="center";ctx.shadowColor="#f4c9ff";ctx.shadowBlur=20;ctx.fillStyle="#fff0fb";ctx.font='500 30px system-ui';ctx.globalAlpha=Math.max(0,1-t/5);ctx.fillText("POV: I coded you a rose that says",450,105);ctx.fillText("“I love you” in 143 languages.",450,150);ctx.restore();
+}
+function render(ms){
+ const t=(ms/1000)%28;ctx.clearRect(0,0,W,H);background(t);
+ let bloom=Math.max(0,Math.min(1,(t-3)/8));
+ let zoom=1,progress=bloom;
+ if(t<3){progress=0;zoom=.78;}
+ else if(t<11){progress=(t-3)/8;zoom=.78+.22*progress;}
+ else if(t<15){progress=1;zoom=1;}
+ else if(t<19){progress=1;zoom=1+1.45*(t-15)/4;}
+ else if(t<22){progress=1;zoom=2.45;}
+ else if(t<26){progress=1;zoom=2.45-1.45*(t-22)/4;}
+ else {progress=1;zoom=1;}
+ drawRose(t,progress,zoom);intro(t);
+ requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
