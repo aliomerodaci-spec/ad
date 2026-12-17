@@ -29,6 +29,8 @@ canvas {
   height: min(100dvh, 177.7778vw);
   aspect-ratio: 9 / 16;
   background: #140b27;
+  border-radius: clamp(18px, 3.5vw, 32px);
+  overflow: hidden;
 }
 
 #hint {
@@ -216,7 +218,7 @@ function textCurve(points, phrase, color, size, alpha=1, spacing=1){
  for(let i=1;i<samples.length;i++)length+=Math.hypot(samples[i].x-samples[i-1].x,samples[i].y-samples[i-1].y);
  while(target<length-total*.18){while(seg<samples.length-1&&acc+Math.hypot(samples[seg+1].x-samples[seg].x,samples[seg+1].y-samples[seg].y)<target){acc+=Math.hypot(samples[seg+1].x-samples[seg].x,samples[seg+1].y-samples[seg].y);seg++;}
   let a=samples[Math.min(seg,samples.length-2)],b=samples[Math.min(seg+1,samples.length-1)],u=(target-acc)/Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u,ang=Math.atan2(b.y-a.y,b.x-a.x);
-  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillText(word,0,0);ctx.restore();target+=Math.max(24,total*.78);
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillText(word,0,0);ctx.restore();target+=Math.max(24,total*.62);
  }
  ctx.restore();
 }
@@ -254,27 +256,27 @@ function drawRose(t,progress,zoom){
    let angle=(i/count)*TAU+layer*.48- Math.PI/2;
    let path=petalPath(angle,layer,.45+.55*reveal);
    const c=["#ffc1df","#ff91c8","#e878b9","#bd72d2"][((i+layer)%4)];
-   for(let line=0;line<3;line++){
-    let off=(line-1)*5, q=path.map((v,j)=>({x:v.x+off*Math.cos(angle),y:v.y+off*Math.sin(angle)}));
-    textCurve(q,phraseAt((k*5+line*17)%143),c,11+layer*.6,.58+.2*reveal,1);
+   for(let line=0;line<5;line++){
+    let off=(line-2)*4, q=path.map((v,j)=>({x:v.x+off*Math.cos(angle),y:v.y+off*Math.sin(angle)}));
+    textCurve(q,phraseAt((k*5+line*17)%143),c,8.5+layer*.45,.58+.2*reveal,1);
    }
   }
  }
  // Curved stem: text follows its bend; no drawn stem shape.
  const stem=[{x:450,y:825},{x:430,y:930},{x:470,y:1035},{x:455,y:1165},{x:470,y:1280}];
- for(let j=0;j<3;j++)textCurve(stem.map((v,i)=>({x:v.x+(j-1)*5,y:v.y})),phraseAt(110+j*9),"#9de7c6",13,.9);
+ for(let j=0;j<4;j++)textCurve(stem.map((v,i)=>({x:v.x+(j-1.5)*5,y:v.y})),phraseAt(110+j*9),"#9de7c6",10,.9);
  // Two leaves, outlined and filled only by flowing words.
  const leaves=[
  [{x:451,y:1000},{x:360,y:930},{x:250,y:950},{x:310,y:1030},{x:451,y:1000}],
  [{x:459,y:1090},{x:540,y:1010},{x:670,y:1035},{x:610,y:1120},{x:459,y:1090}]
  ];
- leaves.forEach((leaf,i)=>{for(let j=0;j<4;j++){let shift=(j-1.5)*8;let q=leaf.map((v,n)=>({x:v.x+shift*(i?1:-1),y:v.y+shift*.25}));textCurve(q,phraseAt(118+i*11+j*5),"#9be9c5",12,.9);}});
+ leaves.forEach((leaf,i)=>{for(let j=0;j<5;j++){let shift=(j-2)*7;let q=leaf.map((v,n)=>({x:v.x+shift*(i?1:-1),y:v.y+shift*.25}));textCurve(q,phraseAt(118+i*11+j*5),"#9be9c5",9,.9);}});
  // Bud center is made of words too.
- for(let j=0;j<8;j++){let a=j*TAU/8;let q=[{x:450+Math.cos(a)*8,y:600+Math.sin(a)*8},{x:450+Math.cos(a)*35,y:620+Math.sin(a)*28},{x:450+Math.cos(a)*55,y:650+Math.sin(a)*40}];textCurve(q,phraseAt(j*13),"#ffd0e9",12,.9);}
+ for(let j=0;j<10;j++){let a=j*TAU/10;let q=[{x:450+Math.cos(a)*8,y:600+Math.sin(a)*8},{x:450+Math.cos(a)*35,y:620+Math.sin(a)*28},{x:450+Math.cos(a)*55,y:650+Math.sin(a)*40}];textCurve(q,phraseAt(j*13),"#ffd0e9",9,.9);}
  ctx.restore();
 }
 function intro(t){
- ctx.save();ctx.textAlign="center";ctx.shadowColor="#f4c9ff";ctx.shadowBlur=20;ctx.fillStyle="#fff0fb";ctx.font='500 30px system-ui';ctx.globalAlpha=Math.max(0,1-t/5);ctx.fillText("POV: I coded you a rose that says",450,105);ctx.fillText("“I love you” in 143 languages.",450,150);ctx.restore();
+ ctx.save();ctx.textAlign="center";ctx.shadowColor="#f4c9ff";ctx.shadowBlur=14;ctx.fillStyle="#fff0fb";ctx.font='500 24px system-ui';ctx.globalAlpha=Math.max(0,1-t/5);ctx.fillText("POV: I coded you a rose that says",450,105);ctx.fillText("“I love you” in 143 languages.",450,150);ctx.restore();
 }
 function render(ms){
  const t=(ms/1000)%28;ctx.clearRect(0,0,W,H);background(t);
