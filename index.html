@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A Rose in 143 Languages</title>
+<title>Love-Rose · 143 Languages</title>
 <style>
 * {
   box-sizing: border-box;
@@ -43,8 +43,8 @@ canvas {
   </style>
 </head>
 <body>
-<canvas id="scene" width="900" height="1600" aria-label="A glowing rose made entirely from I love you in 143 languages"></canvas>
-<div id="hint">Best viewed full-screen · 28-second seamless loop</div>
+<canvas id="scene" width="900" height="1600" aria-label="Love-Rose, a glowing rose made from I love you in 143 languages"></canvas>
+<div id="hint">Love-Rose · I love you in 143 languages</div>
 <script>
 "use strict";
 const languages = [
@@ -281,7 +281,7 @@ function drawRose(t,progress,zoom){
  ctx.restore();
 }
 function intro(t){
- ctx.save();ctx.textAlign="center";ctx.shadowColor="#f4c9ff";ctx.shadowBlur=14;ctx.fillStyle="#fff0fb";ctx.font='500 24px system-ui';ctx.globalAlpha=Math.max(0,1-t/5);ctx.fillText("POV: I coded you a rose that says",450,105);ctx.fillText("“I love you” in 143 languages.",450,150);ctx.restore();
+ ctx.save();ctx.textAlign="center";ctx.shadowColor="#f4c9ff";ctx.shadowBlur=14;ctx.fillStyle="#fff0fb";ctx.font='500 24px system-ui';ctx.globalAlpha=Math.max(0,1-t/5);ctx.fillText("Love-Rose",450,105);ctx.fillText("“I love you” in 143 languages.",450,150);ctx.restore();
 }
 function render(){
  ctx.clearRect(0,0,W,H);
