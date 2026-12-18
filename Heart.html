@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>I Love You</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #08040e;
+    }
+    body {
+      display: grid;
+      place-items: center;
+    }
+    canvas {
+      display: block;
+      width: min(100vw, 56.25vh);
+      height: min(100vh, 177.7778vw);
+      max-height: 100dvh;
+      background: #08040e;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="heart" width="900" height="1600" aria-label="I Love You"></canvas>
+  <script>
+    "use strict";
+    const canvas = document.getElementById("heart");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.fillStyle = "#08040e";
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(w / 2, h * 0.42);
+    ctx.scale(18, -18);
+    ctx.beginPath();
+    for (let i = 0; i <= 480; i++) {
+      const t = i * Math.PI * 2 / 480;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t)
+        - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.shadowColor = "#ff8eb6";
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 0.15;
+    ctx.strokeStyle = "#ffc1d7";
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "#ff6fa3";
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = "#fff0f7";
+    ctx.font = "700 72px Georgia, serif";
+    ctx.fillText("I Love You", w / 2, h * 0.74);
+  </script>
+</body>
+</html>
